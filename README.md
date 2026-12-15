@@ -53,10 +53,12 @@ The Python demonstration notebook `notebooks/main.ipynb` should run with
 ```
 pip install drake tqdm matplotlib networkx ipywidgets jupyter scipy pyyaml pydot
 ```
+The examples were last tested with Drake v1.60.0.
 
 #### Running with C++
 
 If you want to use the [C++ implementation](./cpp_parameterization) of the parameterization, you'll first have to download a [binary installation of Drake](https://github.com/RobotLocomotion/drake/releases) or [build it from source](https://drake.mit.edu/from_source.html).
+You need Drake v1.60.0 or newer, since our C++ bindings use `nanobind`, and earlier binary releases of Drake were built with `pybind11`.
 Then, you can [compile the C++ implementation directly](./cpp_parameterization/README.md).
 The C++ implementation gives major speedups, bringing region generation down to ~1.2 seconds on my laptop!
 Similarly, trajectory optimization only takes a few seconds, even with the computationally heavy parameterized costs.

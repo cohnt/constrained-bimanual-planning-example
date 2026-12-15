@@ -55,3 +55,5 @@ If you want to build the Docker image locally, run
 ```
 docker build -t constrained-bimanual-planning-example:<your-tag> .
 ```
+The image clones the project from GitHub rather than copying your working tree.
+To build it from another branch, add `--build-arg PROJECT_REF=<branch>`.
