@@ -9,12 +9,19 @@ project(iiwa_ik)
 find_package(drake REQUIRED)
 message(STATUS "drake found at: ${drake_DIR}")
 
-# Unlike its pybind11 builds, Drake's nanobind builds do not ship nanobind's
-# headers or a nanobind CMake package, so we take nanobind from pip instead.
-# The nanobind version MUST match the one Drake was built against (currently
-# 3.1.0), because nanobind extensions only share a type registry when their
-# nanobind ABI, NB_DOMAIN, and limited-API setting all agree. If they don't,
-# drake::solvers::Constraint won't be found as a base class below.
+# Our bindings can only see drake::solvers::Constraint and friends if pydrake
+# was also built with nanobind. Drake v1.59 already defines drake_NB_OPTIONS
+# even though its tarballs are pybind11 builds, so check for the nanobind
+# runtime library too.
+if(NOT DEFINED drake_NB_OPTIONS
+    OR NOT EXISTS "${drake_DIR}/../../libdrake_nanobind.so")
+  message(FATAL_ERROR
+    "The Drake installation at ${drake_DIR} does not use nanobind for its "
+    "Python bindings. Please use Drake v1.60.0 or newer.")
+endif()
+
+# Drake does not ship nanobind's headers or CMake package, so we take nanobind
+# from pip instead.
 find_package(Python REQUIRED
     COMPONENTS Interpreter Development.Module Development.SABIModule)
 
@@ -36,19 +43,19 @@ execute_process(
     OUTPUT_STRIP_TRAILING_WHITESPACE
     COMMAND_ERROR_IS_FATAL ANY
 )
-find_package(nanobind CONFIG REQUIRED)
+# Extensions only share pydrake's type registry when their nanobind ABI matches,
+# so ask for the version Drake was built against.
+find_package(nanobind ${drake_NANOBIND_VERSION} CONFIG REQUIRED)
 message(STATUS "nanobind found at: ${nanobind_DIR}")
 
 # Build module named _iiwa_ik (not iiwa_ik) so Python package exports it cleanly
 #
-# STABLE_ABI  -- compile against Python's limited API, as Drake does.
-# NB_DOMAIN   -- must match Drake's own NB_DOMAIN so that we share pydrake's
-#                nanobind type registry.
-# NOMINSIZE   -- nanobind otherwise forces -Os, which would silently undo the
-#                -O3 of the optimized build described in the README.
+# drake_NB_OPTIONS -- the STABLE_ABI and NB_DOMAIN settings Drake itself uses,
+#                     which we must match to share pydrake's type registry.
+# NOMINSIZE        -- nanobind otherwise forces -Os, which would silently undo
+#                     the -O3 of the optimized build described in the README.
 nanobind_add_module(_iiwa_ik
-    STABLE_ABI
-    NB_DOMAIN pydrake
+    ${drake_NB_OPTIONS}
     NOMINSIZE
     iiwa_ik/bindings.cc
     iiwa_ik/parameterization.cc

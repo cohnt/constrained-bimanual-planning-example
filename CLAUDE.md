@@ -162,7 +162,7 @@ cmake -S cpp_parameterization -B cpp_parameterization/build -DCMAKE_PREFIX_PATH=
 cmake --build cpp_parameterization/build --target _iiwa_ik -j$(nproc)
 
 # MUST come first on the path, or you get an ABI mismatch with the pip-installed drake.
-export PYTHONPATH=$DRAKE_INSTALL_DIR/lib/python3.10/site-packages:$PYTHONPATH
+export PYTHONPATH=$DRAKE_INSTALL_DIR/lib/python3.12/site-packages:$PYTHONPATH
 
 python3 cpp_parameterization/test/test.py   # the only test: ABI smoke check + numerical checks
 ```

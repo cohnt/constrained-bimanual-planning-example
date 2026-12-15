@@ -1,9 +1,3 @@
-# Nanobind build of the constrained bimanual planning example.
-#
-# Drake is migrating its Python bindings from pybind11 to nanobind; the
-# project-wide default is expected to change around 2026-12-01. Until then, the
-# only nanobind artifacts Drake publishes are nightly builds, distinguished by
-# an "a1" suffix on the version number.
 FROM ubuntu:24.04
 
 # =========
@@ -22,16 +16,13 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # =========
-# Install Drake binary (nanobind nightly)
+# Install Drake binary (v1.60.0)
 # =========
-# TODO(nanobind): once Drake's project-wide default is nanobind (expected around
-# 2026-12-01), switch this back to a stable release from
-# https://github.com/RobotLocomotion/drake/releases -- i.e. set DRAKE_VERSION to
-# e.g. 1.60.0, drop the "a1" suffix, and use the GitHub releases URL again.
-ENV DRAKE_VERSION=0.0.20260927a1
+# Must be v1.60.0 or newer: the C++ bindings need a nanobind build of Drake.
+ENV DRAKE_VERSION=1.60.0
 RUN mkdir -p /opt/drake && \
     cd /opt/drake && \
-    wget https://drake-packages.csail.mit.edu/drake/nightly/drake-${DRAKE_VERSION}-noble.tar.gz && \
+    wget https://github.com/RobotLocomotion/drake/releases/download/v${DRAKE_VERSION}/drake-${DRAKE_VERSION}-noble.tar.gz && \
     tar -xzf drake-${DRAKE_VERSION}-noble.tar.gz && \
     rm drake-${DRAKE_VERSION}-noble.tar.gz
 
@@ -78,9 +69,7 @@ RUN pip install \
 # =========
 # Clone your code
 # =========
-# TODO(nanobind): set the default back to `kinetic-energy-metric` when merging
-# this branch.
-ARG PROJECT_REF=kinetic-energy-metric-nanobind
+ARG PROJECT_REF=kinetic-energy-metric
 RUN git clone -b ${PROJECT_REF} https://github.com/cohnt/constrained-bimanual-planning-example.git /opt/proj
 
 WORKDIR /opt/proj
