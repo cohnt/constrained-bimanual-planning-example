@@ -1,19 +1,11 @@
 # Building and Testing
 
-To build this C++ project, you will have to download and use a compiled Drake binary or [compile Drake from source](https://drake.mit.edu/from_source.html).
+To build this C++ project, you will have to download and use the [compiled Drake binaries](https://github.com/RobotLocomotion/drake/releases) or [compile Drake from source](https://drake.mit.edu/from_source.html).
 But it's worth it for the major speedups!
 
-**This branch targets Drake's `nanobind` bindings**, which Drake currently only
-publishes as nightly builds (the project-wide default is expected to change
-around 2026-12-01). Grab a nightly tarball with an `a1` suffix:
-```
-wget https://drake-packages.csail.mit.edu/drake/nightly/drake-0.0.20260927a1-noble.tar.gz
-```
-The plain `drake-0.0.YYYYMMDD-noble.tar.gz` tarballs, and the
-[tagged releases](https://github.com/RobotLocomotion/drake/releases), are still
-`pybind11` builds and **will not work with this branch**: our extension module
-and `pydrake` must be built with the same binding framework, or
-`drake::solvers::Constraint` is invisible to our bindings.
+**You need Drake v1.60.0 or newer.** Our extension module and `pydrake` must be
+built with the same binding framework. We use `nanobind`, and earlier binary
+releases of Drake were built with `pybind11`.
 
 It's hard for me to test this on other setups, so if you get any sort of compilation errors, please let me know!
 
@@ -24,18 +16,23 @@ Otherwise, the instructions below show how to build and test locally.
 
 ## Prerequisites
 
-Drake's `nanobind` builds ship `libdrake_nanobind.so` but not nanobind's headers
-or its CMake package, so you need to install [`nanobind`](https://nanobind.readthedocs.io/)
-yourself:
+Drake doesn't ship nanobind's headers or its CMake package, so you need to
+install [`nanobind`](https://nanobind.readthedocs.io/) yourself:
 ```
 pip install nanobind==3.1.0
 ```
-The version matters. Two nanobind extensions only share a type registry when
-their nanobind ABI, their `NB_DOMAIN`, and their limited-API setting all agree,
-so `nanobind` must match the version Drake was built against (currently 3.1.0).
-`cpp/CMakeLists.txt` takes care of `NB_DOMAIN=pydrake` and the stable ABI for
-you. If they don't match, you'll see
+This is the version Drake v1.60.0 was built against. For a different version of
+Drake, look for `drake_NANOBIND_VERSION` in
+`lib/cmake/drake/drake-config.cmake` in your Drake installation.
+`cpp/CMakeLists.txt` takes the other compatibility settings from Drake. If
+something doesn't match, you'll see
 `base type "drake::solvers::Constraint" not known to nanobind` at import time.
+
+If you built this project before it switched to `nanobind`, delete the old
+module first, or Python will keep loading it instead of the new one:
+```
+rm -f python/iiwa_ik/_iiwa_ik.cpython-*.so
+```
 
 You also need CMake 3.26 or newer (for the `Development.SABIModule` component)
 and Eigen's development headers (`libeigen3-dev` on Debian/Ubuntu).
